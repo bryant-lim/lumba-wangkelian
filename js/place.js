@@ -132,6 +132,7 @@ export function finishes(road, grp, U) {
 }
 
 export const MS = { // Bahasa Melayu for the text that is only in this game
+  'The radio did not start. Press again to retry.': 'Radio tidak dapat dihidupkan. Tekan sekali lagi.', 'This page is not allowed to play the radio.': 'Halaman ini tidak dibenarkan memainkan radio.',
   'Full pass': 'Laluan penuh', 'View Point climb': 'Pendakian View Point', 'Wang Kelian climb': 'Pendakian Wang Kelian', 'View Point plunge': 'Junam View Point', 'Valley descent': 'Turun ke lembah', 'Border run': 'Pecut ke sempadan',
   'Kaki Bukit, over the ridge, to the Thai border': 'Kaki Bukit, merentas banjaran, ke sempadan Thailand', 'From the foot of the range to the View Point': 'Dari kaki banjaran ke View Point', 'The other side: up from the valley': 'Sebelah sana: mendaki dari lembah', 'The gate to the foot of the range, all hairpins': 'Dari pintu gerbang ke kaki banjaran, penuh selekoh tajam', 'Over the crest and down to Wang Kelian': 'Merentas puncak lalu turun ke Wang Kelian', 'The gate to the Thai border': 'Dari pintu gerbang ke sempadan Thailand',
   'Foot of the range': 'Kaki banjaran', 'View Point, towards the border': 'View Point, arah sempadan', 'View Point, towards Kaki Bukit': 'View Point, arah Kaki Bukit', 'Thai border, towards Kaki Bukit': 'Sempadan Thailand, arah Kaki Bukit',

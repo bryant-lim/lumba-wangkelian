@@ -22,7 +22,7 @@ python3 tools/sync.py
 
 This fetches the latest Lumba Jerai, reapplies the Wang Kelian changes and records the commit in `upstream.json`. If upstream changed a line that a patch depends on, it says which one and writes nothing. `--check` reports without writing.
 
-Do not edit the shared files by hand, because the next sync overwrites them. Change the patches in `tools/sync.py` instead. These files belong to this game and are never overwritten: `js/place.js`, `js/iswara.js`, `js/axia.js`, `data/road.json`, `data/terrain.json`, `data/iswara.json`, `data/axia.json`.
+Do not edit the shared files by hand, because the next sync overwrites them. Change the patches in `tools/sync.py` instead. These files belong to this game and are never overwritten: `js/place.js`, `js/iswara.js`, `js/axia.js`, `data/road.json`, `data/terrain.json`, `data/iswara.json`, `data/axia.json`, `manifest.webmanifest`, `icons/`.
 
 ## Rebuild the data
 

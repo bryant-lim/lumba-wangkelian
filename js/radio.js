@@ -1,5 +1,5 @@
 // Car radio: RTM Radio Klasik, live. Plays in this tab wherever the page may load outside audio (any ordinary web host,
-// GitHub Pages included). Pages on claude.ai may not, so there the game offers a link instead.
+// GitHub Pages included). Pages on claude.ai may not, so there the game only says so.
 export const STATION = { n: 'Radio Klasik', page: 'https://radio.rtm.gov.my/station/radio-klasik', url: 'https://playerservices.streamtheworld.com/api/livestream-redirect/RADIO_KLASIKAAC.aac' };
 const BOOST = 2.2;
 export class Radio {

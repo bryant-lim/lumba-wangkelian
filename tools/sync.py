@@ -7,7 +7,7 @@
 
 Shared files (index.html, style.css, most of js/) are generated here: do not edit them by hand, edit the patches below.
 Written for this game and never touched by the sync: js/place.js, js/axia.js, data/road.json, data/terrain.json, data/axia.json,
-js/iswara.js, data/iswara.json.
+js/iswara.js, data/iswara.json, manifest.webmanifest, icons/.
 Every patch must match the exact number of times given. If upstream moves something, this stops and changes nothing.
 """
 import hashlib, json, pathlib, re, subprocess, sys, urllib.request
@@ -25,10 +25,11 @@ class CUT:
 GRAIN = 'float hg(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hg(i),hg(i+vec2(1.,0.)),f.x),mix(hg(i+vec2(0.,1.)),hg(i+vec2(1.,1.)),f.x),f.y); }'
 P = {
 'index.html': [
-    ('Lumba Jerai', 'Lumba Wang Kelian', 3),
+    ('Lumba Jerai', 'Lumba Wang Kelian', 4),
     CUT('<meta name="claude:search"', '<meta name="viewport"', '<meta name="description" content="A 3D driving and touge racing game on the real road from Kaki Bukit over the Wang Kelian View Point to the Thai border in Perlis, Malaysia, driven in a Proton Saga Iswara. Time trials, downhill races, free roam, drift mode, Self Drive, live weather, English and Bahasa Melayu.">\n'),
     ('12 km of real road, from Guar Chempedak at 21 m to the summit at 1,177 m.', '12 km of real mountain road in Perlis, from Kaki Bukit over the View Point to the Thai border.'),
 ],
+'style.css': [('#menu h1{font-size:25px}', '#menu h1{font-size:21px}'), ('#menu h1{font-size:23px}', '#menu h1{font-size:17px}#menu #fs{font-size:14px;padding:0 4px;white-space:nowrap}')],   # the longer title fits on two lines on a phone held sideways
 'js/atmos.js': [
     ('lat = 5.79, lon = 100.43', 'lat = 6.67, lon = 100.20'),
     ('k: .011, base: 560, top: 1350', 'k: .009, base: 170, top: 430'), ('k: .02, base: 330, top: 620', 'k: .02, base: 110, top: 245'),
@@ -82,6 +83,8 @@ P = {
     ("\\n#endif\\n#include <map_fragment>')", "\\n#endif\\n#include <map_fragment>\\n{ float l_=dot(diffuseColor.rgb,vec3(.3,.59,.11)); diffuseColor.rgb=mix(vec3(l_),diffuseColor.rgb,.88)*vec3(.98,.935,.81)*mix(.66,1.25,smoothstep(.02,.16,l_)); }').replace('#include <color_fragment>', '#include <color_fragment>\\n{ float l_=dot(diffuseColor.rgb,vec3(.3,.59,.11)); diffuseColor.rgb=mix(vec3(l_),diffuseColor.rgb,.83)*vec3(.935,.975,.91); }')", 2),
     ('vec3(1.25,1.3,.62)*tl*uSunI*.5', 'vec3(1.15,1.04,.42)*tl*uSunI*.36'), ('vec3(1.25,1.3,.62)*tl*uSunI*.4', 'vec3(1.15,1.04,.42)*tl*uSunI*.28'),
 ],
+'js/full.js': [('Open Lumba Jerai', 'Open Lumba Wang Kelian')],
+'js/radio.js': [('so there the game offers a link instead.', 'so there the game only says so.')],
 'js/car.js': [
     ("import { Shell } from './shell.js';", "import { Shell } from './shell.js';\nimport { AxiaShell, PLATES as AX_P } from './axia.js';\nimport { IswaraShell, PLATES as IS_P } from './iswara.js';"),
     ("'JERAI 1'", "'SAGA 1'", 2),
@@ -108,6 +111,7 @@ P = {
     ('for (const b of [lite.sedan, grey])', 'for (const b of [lite.sedan, lite.hatch, grey])'), ('hatch: flat(lite.hatch, this.oth)', 'hatch: lite.hatch.group.clone()'),
 ],
 'js/i18n.js': [
+    ('Open Lumba Jerai from its new icon.', 'Open Lumba Wang Kelian from its new icon.'), ('Buka Lumba Jerai', 'Buka Lumba Wang Kelian'),
     ('// English is the source text', "import { MS as HERE } from './place.js';\n// English is the source text"), ('export const has =', 'Object.assign(MS, HERE);\nexport const has ='),
 ],
 'js/roast.js': [
@@ -123,8 +127,13 @@ P = {
     ('The Bezza as sold: front-wheel drive, 70 kW, 4-speed automatic.', 'The Iswara as sold: front-wheel drive, 1.3 litre, 56 kW. The five gears shift for you.'), ('Live at Jerai', 'Live at Wang Kelian'),
     ('<p class="note">Car body based on <a', '<p class="note"><span>Your car is based on</span> <a href="${CAR.url}" target="_blank" rel="noopener">${CAR.title}</a> <span>by</span> ${CAR.by}, <a href="${CAR.licence}" target="_blank" rel="noopener">CC BY 4.0</a>, modified.</p><p class="note"><span>Axia in traffic: original model.</span> <span>Bezza in traffic based on</span> <a'),
     ('OpenStreetMap contributors, via Overture Maps.', 'OpenStreetMap contributors.'), ("x.fillText('Lumba Jerai'", "x.fillText('Lumba Wang Kelian'"),
+    # --- radio: one press turns it on or off. No box, no link; loudness is the phone's or computer's own volume
+    ("if (b.dataset.a === 'radio') this.radioBox(); else this.app.action(b.dataset.a);", "this.app.action(b.dataset.a);"),
+    CUT("  // shows the station, or explains", "  relang() {", "  // radio messages: tuning and on are said once per switch-on, not again when the stream catches up\n  radio(s) { if (s === 'off') this.rn = 0; else if (s === 'blocked') this.toast(window.claude?.use ? 'This page is not allowed to play the radio.' : 'The radio did not start. Press again to retry.', 3500); else if (this.rn !== 'on' && this.rn !== s) { this.rn = s; this.toast(s === 'on' ? 'Radio on: Radio Klasik' : 'Tuning in…', s === 'on' ? 2200 : 15000); } }\n"),
+    ("import { STATION } from './radio.js';\n", ''),
 ],
 'js/main.js': [
+    ('import { Radio, STATION }', 'import { Radio }'), ('this.radio.vol = S.rvol;', 'this.radio.vol = .7;'),
     ("import { shellGeometry } from './shell.js';", "import { shellGeometry } from './shell.js';\nimport { axiaGeometry } from './axia.js';\nimport { loadIswara } from './iswara.js';\nimport { limit, mountain } from './place.js';"),
     ("[rd, td, bz] = await Promise.all([get('data/road.json'), get('data/terrain.json'), get('data/bezza.json')]), geo = Object.fromEntries(bz.map(d => [d.lod, shellGeometry(d)]));", "[rd, td, ax, bz, isw] = await Promise.all([get('data/road.json'), get('data/terrain.json'), get('data/axia.json'), get('data/bezza-lo.json'), get('data/iswara.json')]), geo = await loadIswara(isw), axs = Object.fromEntries(ax.map(d => [d.lod, axiaGeometry(d)])), others = { sedan: shellGeometry(bz[0]), hatch: axs.lo, ego: geo.lo };"),
     ('Building the kampung and resort…', 'Building the villages and the View Point…'), ('Assembling the Bezza…', 'Assembling the Iswara…'),
@@ -142,6 +151,7 @@ P = {
     ('smooth(900, 1500, v.s) * smooth(1250, 700, v.y) * .8 + .2', 'mountain(v.s) * .8 + .2'), ('lim = v.s < 1100 ? 60 : v.s > 9450 && v.s < 9800 ? 30 : 40', 'lim = limit(v.s)'),
 ],
 }
+
 
 def patch(name, s, errs):
     for p in P.get(name, []):
