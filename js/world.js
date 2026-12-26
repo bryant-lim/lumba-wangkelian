@@ -109,6 +109,7 @@ export class Terrain {
         col=mix(col,grass*.9,smoothstep(4.2,.6,vE)*.85*(1.-smoothstep(.12,.3,st)));
         float cut=smoothstep(.12,.30,st)*near; col=mix(col,mix(soil,rock,smoothstep(.55,.72,w1.g+b.r*.25)),cut);
         float cliff=smoothstep(.42,.62,st)*(1.-near); col=mix(col,rock*vec3(1.5,1.46,1.38),cliff*.85*smoothstep(.36,.54,b.g));
+        col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,.82)*vec3(1.03,.95,.88);
         gRough=mix(1.,.62,uWet*.8); 
         float sea=step(vW.y,.55)*step(vW.x,-2500.); if(sea>.5){ col=mix(vec3(.03,.085,.10),vec3(.075,.14,.12),c.r); gRough=.24; }
         col*=mix(1.,.62,uWet*(1.-sea)); gN=vec3(a.r-.5,0.,a.g-.5)*mix(1.3,.0,smoothstep(20.,160.,dc))+vec3(b.r-.5,0.,b.g-.5)*smoothstep(150.,500.,dc)*2.2*(1.-low)*(1.-sea);
@@ -167,27 +168,27 @@ export function buildRoad(road, ter, scene, q, atmos) {
   asphalt.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uNoise: N, uWet: G.uWet, uTime: G.uTime });
     s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nattribute vec4 aR; varying vec4 vR; varying vec3 vW;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvR=aR; vW=(modelMatrix*vec4(position,1.)).xyz;');
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uNoise; uniform float uWet,uTime; varying vec4 vR; varying vec3 vW; float gRough; vec3 gN;')
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D uNoise; uniform float uWet,uTime; varying vec4 vR; varying vec3 vW; float gRough; vec3 gN; float hg(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hg(i),hg(i+vec2(1.,0.)),f.x),mix(hg(i+vec2(0.,1.)),hg(i+vec2(1.,1.)),f.x),f.y); }')
       .replace('#include <map_fragment>', `
       float x=vR.x, sm=vR.y, hw=vR.z, vil=vR.w; float dc=length(vW-cameraPosition);
-      vec4 n1=texture2D(uNoise,vW.xz*.09), n2=texture2D(uNoise,vW.xz*.9), n3=texture2D(uNoise,vW.xz*4.3), n4=texture2D(uNoise,vec2(x*.12,sm*.011));
-      vec3 col=mix(vec3(.070,.071,.078),vec3(.125,.123,.128),n1.r*.6+n4.r*.5); col*=mix(.72,1.28,n3.b*(1.-smoothstep(12.,60.,dc))+.5*smoothstep(12.,60.,dc));
+      vec4 n1=texture2D(uNoise,vW.xz*.09), n2=texture2D(uNoise,mat2(.88,-.47,.47,.88)*vW.xz*.83+n1.gr*.9), n3=texture2D(uNoise,mat2(.62,-.78,.78,.62)*vW.xz*2.7+n1.rg*2.3+n2.gb*.8), n4=texture2D(uNoise,vec2(x*.12,sm*.011));
+      vec3 col=mix(vec3(.070,.071,.078),vec3(.125,.123,.128),n1.r*.6+n4.r*.5); col*=mix(.72,1.28,mix(.5,n3.b,.16*(1.-smoothstep(5.,25.,dc))));
       float tr=exp(-pow((abs(abs(x)-1.6)-.72)/.26,2.)); col*=mix(1.,.86,tr); float oil=exp(-pow((abs(x)-1.6)/.22,2.)); col*=mix(1.,.90,oil*n1.g);
       float patchy=smoothstep(.70,.72,texture2D(uNoise,floor(vec2(x*.55,sm*.12))*.173).r); col=mix(col,col*.70,patchy*.8);
-      float cr=abs(texture2D(uNoise,vW.xz*.16).g-.5); cr=min(cr,abs(texture2D(uNoise,vW.zx*.21+.4).r-.5)*1.3); float crack=smoothstep(.012,.0,cr)*smoothstep(.5,.68,n1.b*.0+n1.g)*(1.-smoothstep(15.,45.,dc)); col*=1.-crack*.6;
+      float cr=abs(texture2D(uNoise,vW.xz*.16).g-.5); cr=min(cr,abs(texture2D(uNoise,vW.zx*.21+.4).r-.5)*1.3); float crack=smoothstep(.012,.0,cr)*smoothstep(.5,.68,n1.b*.0+n1.g)*(1.-smoothstep(15.,45.,dc)); col*=1.-crack*.26; float gn=1.-smoothstep(3.,16.,dc); vec2 gv=vec2(0.); if(gn>0.){ gv=vec2(vn(vW.xz*41.),vn(vW.zx*23.+9.))-.5; col*=1.+gn*(gv.x*.27+gv.y*.2); } col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,.3)*vec3(1.04,1.,.93);
       float fw=max(fwidth(x),.004); float ax=abs(x);
       #define LN(c,w) (smoothstep((w)+fw,(w)-fw,abs(ax-(c)))*min(1.,(w)/fw*1.2))
-      float wear=smoothstep(.16,.42,n2.r*.6+n1.g*.5); float dbl=LN(.12,.055)*(1.-vil)+smoothstep(.06+fw,.06-fw,ax)*step(fract(sm/8.),.45)*vil; col=mix(col,vec3(.80,.80,.78),dbl*wear*.92);
+      float wear=smoothstep(.16,.42,n2.r*.6+n1.g*.5); float dbl=LN(.12,.055)*(1.-vil)+smoothstep(.06+fw,.06-fw,ax)*step(fract(sm/8.),.45)*vil; col=mix(col,vec3(.66,.65,.61)*mix(.82,1.,n2.g),dbl*wear*.92);
       float edg=LN(hw-.22,.05)*smoothstep(.36,.62,n1.r+n2.g*.35); col=mix(col,vec3(.80,.80,.78),edg*mix(.85,.3,vil));
       float ed=hw-ax; float lit=smoothstep(.28,-.40,ed+ (n2.g-.5)*.7+(n1.r-.5)*.7); vec3 leaf=mix(vec3(.15,.075,.028),vec3(.34,.17,.062),n3.r*n2.b+.2); 
       float scat=smoothstep(.93,.97,texture2D(uNoise,vW.xz*6.1).r*.55+n2.b*.25+n1.g*.35)*(1.-vil)*(1.-smoothstep(20.,50.,dc)); col=mix(col,leaf,clamp(lit*(1.-vil*.8)*.62+scat*.8,0.,1.));
       float pud=smoothstep(.60,.72,n1.r*.7+n4.g*.35+ smoothstep(1.4,.0,ed)*.12)*uWet; float wetf=uWet*(1.-lit*.5);
       col*=mix(1.,.52,wetf); gRough=mix(.93,.42,wetf); gRough=mix(gRough,.05,pud); 
       vec2 rp=vec2(texture2D(uNoise,vW.xz*1.3+uTime*.11).r-.5,texture2D(uNoise,vW.zx*1.1-uTime*.13).g-.5)*pud*uWet*.12;
-      gN=vec3(n3.r-.5+(n2.r-.5)*.5,0.,n3.g-.5+(n2.g-.5)*.5)*.32*(1.-pud)*(1.-smoothstep(10.,70.,dc))+vec3(rp.x,0.,rp.y);
+      gN=vec3(gv.x,0.,gv.y)*gn*.11*(1.-pud)*(1.-smoothstep(10.,70.,dc))+vec3(rp.x,0.,rp.y);
       diffuseColor.rgb=col;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor=gRough;').replace('#include <normal_fragment_maps>', 'normal=normalize(normal+(viewMatrix*vec4(gN,0.)).xyz);');
-  }; atmos.useEnv(asphalt);
+  }; atmos.useEnv(asphalt); asphalt.onBeforeRender = () => { asphalt.envMapIntensity = .14 + .36 * G.uWet.value; };   // dry tarmac hardly mirrors the sky; wet tarmac still does
   const kerb = mats.kerb = new THREE.MeshStandardMaterial({ roughness: .85 });
   kerb.onBeforeCompile = s => {
     Object.assign(s.uniforms, { uNoise: N, uWet: G.uWet });

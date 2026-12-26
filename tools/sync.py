@@ -21,6 +21,8 @@ git = lambda *a, cwd=None: subprocess.run(['git', *a], cwd=cwd, check=True, capt
 # (old, new) or (old, new, count). CUT(start, end, new) replaces from start up to, not including, end.
 class CUT:
     def __init__(s, a, b, new=''): s.a, s.b, s.new = a, b, new
+# value noise for close-up tarmac: unlike the noise texture it never repeats, so there is no visible grid
+GRAIN = 'float hg(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hg(i),hg(i+vec2(1.,0.)),f.x),mix(hg(i+vec2(0.,1.)),hg(i+vec2(1.,1.)),f.x),f.y); }'
 P = {
 'index.html': [
     ('Lumba Jerai', 'Lumba Wang Kelian', 3),
@@ -63,10 +65,22 @@ P = {
     ('ln(60); ln(12000);', 'ln(60);'),
     ('of [[80, 1080], [9480, 9760], [11900, 12050]])', 'of LAMPS)'),
     ('return { group: grp, clear, fin, update(t, night, x, z) {', 'return { group: grp, clear, fins, update(t, night, x, z) { wave(t);'),
+    # --- calmer look: neutral tarmac without the repeating grid, softer cracks and paint, less yellow-green on the ground
+    ('varying vec4 vR; varying vec3 vW; float gRough; vec3 gN;', 'varying vec4 vR; varying vec3 vW; float gRough; vec3 gN; ' + GRAIN),
+    ('n2=texture2D(uNoise,vW.xz*.9), n3=texture2D(uNoise,vW.xz*4.3),', 'n2=texture2D(uNoise,mat2(.88,-.47,.47,.88)*vW.xz*.83+n1.gr*.9), n3=texture2D(uNoise,mat2(.62,-.78,.78,.62)*vW.xz*2.7+n1.rg*2.3+n2.gb*.8),'),
+    ('n3.b*(1.-smoothstep(12.,60.,dc))+.5*smoothstep(12.,60.,dc)', 'mix(.5,n3.b,.16*(1.-smoothstep(5.,25.,dc)))'),
+    ('col*=1.-crack*.6;', 'col*=1.-crack*.26; float gn=1.-smoothstep(3.,16.,dc); vec2 gv=vec2(0.); if(gn>0.){ gv=vec2(vn(vW.xz*41.),vn(vW.zx*23.+9.))-.5; col*=1.+gn*(gv.x*.27+gv.y*.2); } col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,.3)*vec3(1.04,1.,.93);'),
+    ('col=mix(col,vec3(.80,.80,.78),dbl*wear*.92);', 'col=mix(col,vec3(.66,.65,.61)*mix(.82,1.,n2.g),dbl*wear*.92);'),
+    ('gN=vec3(n3.r-.5+(n2.r-.5)*.5,0.,n3.g-.5+(n2.g-.5)*.5)*.32*', 'gN=vec3(gv.x,0.,gv.y)*gn*.11*'),
+    ('  }; atmos.useEnv(asphalt);', '  }; atmos.useEnv(asphalt); asphalt.onBeforeRender = () => { asphalt.envMapIntensity = .14 + .36 * G.uWet.value; };   // dry tarmac hardly mirrors the sky; wet tarmac still does'),
+    ('        gRough=mix(1.,.62,uWet*.8); ', '        col=mix(vec3(dot(col,vec3(.3,.59,.11))),col,.82)*vec3(1.03,.95,.88);\n        gRough=mix(1.,.62,uWet*.8); '),
 ],
 'js/flora.js': [
     ("import { G } from './atmos.js';", "import { G } from './atmos.js';\nimport { floorAt } from './place.js';"),
     ('y < 26 + noise(x * .02, z * .02) * 12', 'y < floorAt(z) - 4 + noise(x * .02, z * .02) * 12'), ('const low = y < 30;', 'const low = y < floorAt(z);'),
+    # --- calmer look: leaves less neon, with more light and dark inside each crown
+    ("\\n#endif\\n#include <map_fragment>')", "\\n#endif\\n#include <map_fragment>\\n{ float l_=dot(diffuseColor.rgb,vec3(.3,.59,.11)); diffuseColor.rgb=mix(vec3(l_),diffuseColor.rgb,.88)*vec3(.98,.935,.81)*mix(.66,1.25,smoothstep(.02,.16,l_)); }').replace('#include <color_fragment>', '#include <color_fragment>\\n{ float l_=dot(diffuseColor.rgb,vec3(.3,.59,.11)); diffuseColor.rgb=mix(vec3(l_),diffuseColor.rgb,.83)*vec3(.935,.975,.91); }')", 2),
+    ('vec3(1.25,1.3,.62)*tl*uSunI*.5', 'vec3(1.15,1.04,.42)*tl*uSunI*.36'), ('vec3(1.25,1.3,.62)*tl*uSunI*.4', 'vec3(1.15,1.04,.42)*tl*uSunI*.28'),
 ],
 'js/car.js': [
     ("import { Shell } from './shell.js';", "import { Shell } from './shell.js';\nimport { AxiaShell, PLATES as AX_P } from './axia.js';\nimport { IswaraShell, PLATES as IS_P } from './iswara.js';"),
