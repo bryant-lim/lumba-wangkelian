@@ -25,11 +25,12 @@ class CUT:
 GRAIN = 'float hg(vec2 p){ p=fract(p*vec2(.1031,.1030)); p+=dot(p,p.yx+33.33); return fract((p.x+p.y)*p.x*7.13); } float vn(vec2 p){ vec2 i=floor(p),f=fract(p); f=f*f*(3.-2.*f); return mix(mix(hg(i),hg(i+vec2(1.,0.)),f.x),mix(hg(i+vec2(0.,1.)),hg(i+vec2(1.,1.)),f.x),f.y); }'
 P = {
 'index.html': [
+    ('icons/bezza-180.png', 'icons/icon-180.png'), ('icons/bezza-192.png', 'icons/icon-192.png'),   # this game keeps its own Saga icon
     ('Lumba Jerai', 'Lumba Wang Kelian', 4),
     CUT('<meta name="claude:search"', '<meta name="viewport"', '<meta name="description" content="A 3D driving and touge racing game on the real road from Kaki Bukit over the Wang Kelian View Point to the Thai border in Perlis, Malaysia, driven in a Proton Saga Iswara. Time trials, downhill races, free roam, drift mode, Self Drive, live weather, English and Bahasa Melayu.">\n'),
     ('12 km of real road, from Guar Chempedak at 21 m to the summit at 1,177 m.', '12 km of real mountain road in Perlis, from Kaki Bukit over the View Point to the Thai border.'),
 ],
-'style.css': [('#menu h1{font-size:25px}', '#menu h1{font-size:21px}'), ('#menu h1{font-size:23px}', '#menu h1{font-size:17px}#menu #fs{font-size:14px;padding:0 4px;white-space:nowrap}')],   # the longer title fits on two lines on a phone held sideways
+'style.css': [('#menu header{padding:14px 24px 6px}', '#menu header{padding:14px 24px 6px}#menu h1{font-size:26px}'), ('#menu h1{font-size:25px}', '#menu h1{font-size:21px}'), ('#menu h1{font-size:23px}', '#menu h1{font-size:17px}#menu #fs{font-size:14px;padding:0 4px;white-space:nowrap}')],   # the longer title fits on two lines on a phone held sideways
 'js/atmos.js': [
     ('lat = 5.79, lon = 100.43', 'lat = 6.67, lon = 100.20'),
     ('k: .011, base: 560, top: 1350', 'k: .009, base: 170, top: 430'), ('k: .02, base: 330, top: 620', 'k: .02, base: 110, top: 245'),
@@ -111,7 +112,7 @@ P = {
     ('for (const b of [lite.sedan, grey])', 'for (const b of [lite.sedan, lite.hatch, grey])'), ('hatch: flat(lite.hatch, this.oth)', 'hatch: lite.hatch.group.clone()'),
 ],
 'js/i18n.js': [
-    ('Open Lumba Jerai from its new icon.', 'Open Lumba Wang Kelian from its new icon.'), ('Buka Lumba Jerai', 'Buka Lumba Wang Kelian'),
+    ('Open Lumba Jerai from its new icon.', 'Open Lumba Wang Kelian from its new icon.'), ('Buka Lumba Jerai', 'Buka Lumba Wang Kelian'), ('Dipapar pada nombor plat', 'Untuk nombor plat'),
     ('// English is the source text', "import { MS as HERE } from './place.js';\n// English is the source text"), ('export const has =', 'Object.assign(MS, HERE);\nexport const has ='),
 ],
 'js/roast.js': [

@@ -17,6 +17,7 @@ import { loadIswara } from './iswara.js';
 import { limit, mountain } from './place.js';
 import { Vehicle } from './physics.js';
 import { fullButton } from './full.js';
+import { funnyName } from './names.js';
 import { Autopilot, Traffic, Viz, PROFILES } from './fsd.js';
 import { Sound } from './audio.js';
 import { Smoke, Skids, Post, Pip } from './fx.js';
@@ -58,7 +59,7 @@ class App {
   place() { const S = this.ui.s, st = S.mode === 'free' ? null : STAGES[this.ui.stg], s = st ? st.a - 7 * stageDir(st) : (STARTS[S.start] || STARTS[0])[1], down = st ? stageDir(st) < 0 : (STARTS[S.start] || STARTS[0])[2] < 0; if (this.ps !== s + '' + down) { this.ps = s + '' + down; this.v.reset(s, down ? 1.62 : -1.62, down ? -1 : 1); this.cp.set(this.v.x, this.v.y + 2, this.v.z); } this.pose(0); this.cp.set(this.v.x, this.v.y + 2, this.v.z); }
   // ---- race ----
   launch() {
-    this.snd.start(); this.snd.setVol(this.ui.s.vol); if (this.ui.s.radio && this.radio.st === 'off') this.radio.play(); const S = this.ui.s; if (S.mode !== 'free' && !S.nick) { S.nick = 'Guest ' + (100 + Math.random() * 899 | 0); this.ui.save(); } this.plate(); $('menu').hidden = true; this.map ||= new RouteMap(this.road, this.ter); $('hud').hidden = false; $('touch').hidden = !touch; this.garage = false; this.look = { x: 0, y: 0, z: 1 }; this.setCam(this.camI === 5 ? 5 : this.camI || 0); this.start();
+    this.snd.start(); this.snd.setVol(this.ui.s.vol); if (this.ui.s.radio && this.radio.st === 'off') this.radio.play(); const S = this.ui.s; if (!S.nick) { S.nick = funnyName(S.lang); this.ui.save(); } this.plate(); $('menu').hidden = true; this.map ||= new RouteMap(this.road, this.ter); $('hud').hidden = false; $('touch').hidden = !touch; this.garage = false; this.look = { x: 0, y: 0, z: 1 }; this.setCam(this.camI === 5 ? 5 : this.camI || 0); this.start();
   }
   start() {
     const S = this.ui.s; this.ps = null; this.state = 'drive'; this.place(); this.ps = null; this.ap.on = false; this.usedFsd = false; this.dT = this.dF = this.dM = 0; this.drift = S.drift; this.driftUsed = S.drift; this.traffic.on = S.mode === 'free' && S.traffic; for (const c of this.traffic.cars) { c.s = -1; this.traffic.spawn(c, this.v, false); } this.clk = 0; this.top = 0; this.pts = 0; this.combo = 0; this.sp = []; this.rec = []; this.recT = 0; this.trail = 0; this.lastKey = 0; $('split').textContent = ''; $('drift').hidden = true; this.paused = false; this.shot = null; $('race').hidden = S.mode === 'free'; for (const b in this.props.fins) this.props.fins[b].visible = S.mode !== 'free' && STAGES[this.ui.stg].b === +b; this.camSnap = true;
